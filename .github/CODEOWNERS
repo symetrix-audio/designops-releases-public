@@ -1,0 +1,3 @@
+# Release owners. Every change here can change what installed Cognio DesignOps apps are offered
+# (manifests) or where they look for it (CNAME), so a release owner approves every pull request.
+* @jmielbrecht-symetrix @bolswang-symetrix @KHilse-Symetrix
