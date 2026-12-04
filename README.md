@@ -19,8 +19,8 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
    channel's `manifest.json` (with the release notes from docs.symetrix.co), and opens a PR here.
 2. **Check manifest** runs on the PR: it downloads the package from the release (still a draft, unless
    it's a promotion) and checks its size and SHA-256 against the manifest.
-3. A release owner reviews and merges the PR. Until then the release is a draft and its files can't be
-   downloaded, but the PR itself is public: its tag, manifest and release notes are visible as soon as it opens.
+3. A release owner reviews and merges the PR. Until then a new release is a draft and its files can't be
+   downloaded (a promotion reuses a release that is already public), but the PR itself is public: its tag, manifest and release notes are visible as soon as it opens.
 4. **Publish release** publishes the release if it's a draft (latest for `stable`, pre-release otherwise), and
    GitHub Pages serves the new manifest at `updates.symetrix.co`.
 
