@@ -17,10 +17,10 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
 1. In `fast-fish-react-app`, a release owner runs **Actions → Publish Update** with a release tag and a
    channel. It copies that release's files here as a **draft** release with the same tag, builds the
    channel's `manifest.json` (with the release notes from docs.symetrix.co), and opens a PR here.
-2. **Check manifest** runs on the PR: it downloads the package from the draft release and checks its
-   size and SHA-256 against the manifest.
+2. **Check manifest** runs on the PR: it downloads the package from the release (still a draft, unless
+   it's a promotion) and checks its size and SHA-256 against the manifest.
 3. A release owner reviews and merges the PR. Nothing is public until then.
-4. **Publish release** publishes the draft release (latest for `stable`, pre-release otherwise), and
+4. **Publish release** publishes the release if it's a draft (latest for `stable`, pre-release otherwise), and
    GitHub Pages serves the new manifest at `updates.symetrix.co`.
 
 To withdraw a release, publish the previous release to the channel again. Promoting a `test` release to
@@ -29,5 +29,7 @@ To withdraw a release, publish the previous release to the channel again. Promot
 ## Rules
 
 - `main` changes only through a PR approved by a release owner (`.github/CODEOWNERS`).
+- Only release candidates and stable builds are published here. A nightly, even on `test`, becomes a public
+  pre-release, so it needs a release owner's OK.
 - No secrets and no workflows that use secrets in this repository.
 - Manifests are written by the publish workflow, never by hand; their payload is base64.
