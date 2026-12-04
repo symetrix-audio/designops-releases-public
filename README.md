@@ -19,7 +19,8 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
    channel's `manifest.json` (with the release notes from docs.symetrix.co), and opens a PR here.
 2. **Check manifest** runs on the PR: it downloads the package from the release (still a draft, unless
    it's a promotion) and checks its size and SHA-256 against the manifest.
-3. A release owner reviews and merges the PR. Nothing is public until then.
+3. A release owner reviews and merges the PR. Until then a new release is a draft and its files can't be
+   downloaded (a promotion reuses a release that is already public), but the PR itself is public: its tag, manifest and release notes are visible as soon as it opens.
 4. **Publish release** publishes the release if it's a draft (latest for `stable`, pre-release otherwise), and
    GitHub Pages serves the new manifest at `updates.symetrix.co`.
 
@@ -29,7 +30,7 @@ To withdraw a release, publish the previous release to the channel again. Promot
 ## Rules
 
 - `main` changes only through a PR approved by a release owner (`.github/CODEOWNERS`).
-- Only release candidates and stable builds are published here. A nightly, even on `test`, becomes a public
-  pre-release, so it needs a release owner's OK.
+- Release candidates and stable builds are published here, and a nightly only with a release owner's OK: even on
+  `test`, it becomes a public pre-release.
 - No secrets and no workflows that use secrets in this repository.
 - Manifests are written by the publish workflow, never by hand; their payload is base64.
