@@ -1,0 +1,31 @@
+# Runs on every PR to main, before a release owner merges it. Make it a required status check.
+name: Check manifest
+
+on:
+  # No paths filter: a required check that doesn't run blocks the PR.
+  pull_request:
+    branches: [main]
+
+permissions:
+  # Draft releases are visible only with write access. A fork PR that changes a manifest gets a read-only token and fails.
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the changed manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$BASE_SHA" HEAD -- '*/manifest.json')
+          [ -n "$changed" ] || { echo "No manifest changed"; exit 0; }
+          for manifest in $changed; do
+            .github/scripts/check-manifest.sh "$manifest"
+          done

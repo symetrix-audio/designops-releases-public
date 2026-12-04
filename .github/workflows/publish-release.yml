@@ -1,0 +1,57 @@
+# A merged manifest PR makes its release live: publishes the draft release the manifest points at
+# (marked latest for stable, pre-release otherwise), then checks the public download URL works.
+name: Publish release
+
+on:
+  push:
+    branches: [main]
+    paths: ['*/manifest.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Publish the releases the changed manifests point at
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
+            changed=$(git diff --name-only "$BEFORE" HEAD -- '*/manifest.json')
+          else
+            changed=$(git ls-files '*/manifest.json')
+          fi
+          for manifest in $changed; do
+            [ -s "$manifest" ] || continue
+            channel=$(dirname "$manifest")
+            url=$(jq -r .payload "$manifest" | base64 -d | jq -r .package.url)
+            tag=$(cut -d/ -f8 <<< "$url")
+            if [ "$channel" = stable ]; then flags=(-F prerelease=false -f make_latest=true); else flags=(-f make_latest=false); fi
+
+            draft_id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.draft and .name == \"$tag\")][0].id // empty")
+            if [ -n "$draft_id" ]; then
+              echo "Publishing draft release $tag for $channel"
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$draft_id" -F draft=false -f tag_name="$tag" "${flags[@]}" > /dev/null
+            elif [ "$channel" = stable ]; then
+              # Promoting a test release: it is already published, so only its flags change.
+              id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" "${flags[@]}" > /dev/null \
+                || echo "::warning::couldn't mark $tag as the latest release; set it by hand"
+            fi
+
+            status=$(curl -sS -o /dev/null -w '%{http_code}' -I -L "$url")
+            [ "$status" = 200 ] || { echo "::error file=$manifest::$url returned $status; the $channel manifest is live but its download is broken. Revert the merge."; exit 1; }
+            echo "OK $channel: $url"
+          done

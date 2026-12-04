@@ -1,0 +1,2 @@
+# Release owners. A manifest goes live only when one of them approves its PR (branch protection on main).
+*   @KHilse-Symetrix @jmielbrecht-symetrix @bolswang-symetrix
