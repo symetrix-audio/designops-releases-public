@@ -18,7 +18,7 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
 
 1. In `fast-fish-react-app`, a release owner runs **Actions → Publish Update** with a release tag and a
    channel. It copies that release's files here as a **draft** release with the same tag, builds the
-   channel's `manifest.json` (with the release notes from docs.symetrix.co), and opens a PR here.
+   channel's `manifest.json` (with the release notes from docs.symetrix.co, if there are any), and opens a PR here.
 2. **Check manifest** runs on the PR: it downloads the package from the release (still a draft, unless
    it's a promotion) and checks its size and SHA-256 against the manifest.
 3. A release owner reviews and merges the PR. Until then a new release is a draft and its files can't be
@@ -31,9 +31,10 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
 After each nightly build, `fast-fish-react-app`'s **Build Installer** runs Publish Update for channel `test`. It
 copies the build's files here as a published **pre-release**, checks the download against the manifest, and pushes
 `test/manifest.json` straight to `main` as `symetrixbuilduser` (the AutomateBuild team bypasses the ruleset).
-Nightlies carry no release notes, so the Update dialog shows *No release notes were provided.* **Check direct push**
-fails on a direct push that changes any other file or comes from anyone else, and checks the pushed manifest as
-Check manifest would. Publish Update run by hand for `test` does the same, and can use the docs page's notes.
+Nightlies carry no release notes, so the Update dialog shows *No release notes were provided.*, as it does on any
+channel published without them. **Check direct push** fails on a direct push that changes any other file or comes
+from anyone else, and checks the pushed manifest as Check manifest would. Publish Update run by hand for `test` does
+the same, and can use the docs page's notes.
 
 To withdraw a release, publish the previous release to the channel again. Promoting a `test` release to
 `stable` reuses the release already here; nothing is uploaded again.
