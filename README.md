@@ -30,11 +30,10 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
 
 After each nightly build, `fast-fish-react-app`'s **Build Installer** runs Publish Update for channel `test`. It
 copies the build's files here as a published **pre-release**, checks the download against the manifest, and pushes
-`test/manifest.json` straight to `main` as `symetrixbuilduser` (the AutomateBuild team bypasses the ruleset). The
-Update dialog shows the build's own change list (PR titles from its release in `fast-fish-react-app` and Site
-Manager), without author names or links. **Check direct push** fails on a direct push that changes any other file or
-comes from anyone else, and checks the pushed manifest as Check manifest would. Publish Update run by hand for `test`
-does the same.
+`test/manifest.json` straight to `main` as `symetrixbuilduser` (the AutomateBuild team bypasses the ruleset).
+Nightlies carry no release notes, so the Update dialog shows *No release notes were provided.* **Check direct push**
+fails on a direct push that changes any other file or comes from anyone else, and checks the pushed manifest as
+Check manifest would. Publish Update run by hand for `test` does the same, and can use the docs page's notes.
 
 To withdraw a release, publish the previous release to the channel again. Promoting a `test` release to
 `stable` reuses the release already here; nothing is uploaded again.
@@ -43,7 +42,7 @@ To withdraw a release, publish the previous release to the channel again. Promot
 
 - `main` changes only through a PR approved by a release owner (`.github/CODEOWNERS`), except `test/manifest.json`,
   which the nightly publish pushes directly.
-- Every nightly is published here as a public pre-release, with its change list, and offered on `test`. Builds
+- Every nightly is published here as a public pre-release, without release notes, and offered on `test`. Builds
   reach `beta` and `stable` only through a reviewed PR.
 - No secrets and no workflows that use secrets in this repository.
 - Manifests are written by the publish workflow, never by hand; their payload is base64.
