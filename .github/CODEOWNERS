@@ -1,2 +1,3 @@
-# Release owners. A manifest goes live only when one of them approves its PR (branch protection on main).
+# Release owners. A stable or beta manifest goes live only when one of them approves its PR (ruleset on main);
+# the nightly test manifest is pushed directly (README.md).
 *   @KHilse-Symetrix @jmielbrecht-symetrix @bolswang-symetrix

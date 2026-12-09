@@ -1,0 +1,49 @@
+# The ruleset's PR requirement can't exempt one file, so AutomateBuild's bypass covers all of main. Only the
+# nightly test publish (fast-fish-react-app's Publish Update, as symetrixbuilduser) may use it, and only for
+# test/manifest.json: this fails on any other direct push, and checks a pushed test manifest as a PR would.
+name: Check direct push
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check what a direct push changed
+        id: direct
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          # A merged PR's merge, squash or rebase commit is listed under it; the listing can lag the merge.
+          for attempt in 1 2 3; do
+            prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length')
+            [ "$prs" = 0 ] || { echo "Merged through a PR"; exit 0; }
+            [ "$attempt" = 3 ] || sleep 15
+          done
+
+          git cat-file -e "$BEFORE^{commit}" 2> /dev/null || { echo "::error::direct push by $ACTOR, and $BEFORE isn't in the history, so what it changed can't be checked"; exit 1; }
+          changed=$(git diff --name-only "$BEFORE" HEAD)
+          others=$(grep -vx 'test/manifest.json' <<< "$changed" || true)
+          [ -z "$others" ] || { echo "::error::direct push by $ACTOR changed $(tr '\n' ' ' <<< "$others")- only test/manifest.json may change without a PR. Review it now, and revert it if it shouldn't be there."; exit 1; }
+          [ -n "$changed" ] || { echo "Direct push changed no files"; exit 0; }
+          [ "$ACTOR" = symetrixbuilduser ] || { echo "::error::test/manifest.json was pushed by $ACTOR; only the nightly publish (symetrixbuilduser) pushes it without a PR"; exit 1; }
+          echo "test=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check the test manifest
+        if: steps.direct.outputs.test == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check-manifest.sh test/manifest.json
