@@ -28,9 +28,10 @@ Installed apps keep these URLs for good, so the domain, paths and repository nam
 
 ### `test`: every nightly, unreviewed
 
-After each nightly build, `fast-fish-react-app`'s **Build Installer** runs Publish Update for channel `test`. It
-copies the build's files here as a published **pre-release**, checks the download against the manifest, and pushes
-`test/manifest.json` straight to `main` as `symetrixbuilduser` (the AutomateBuild team bypasses the ruleset).
+After each nightly build with a new `buildVersion`, `fast-fish-react-app`'s **Build Installer** runs Publish Update
+for channel `test`. It copies the build's files here as a published **pre-release**, checks the download against the
+manifest, and pushes `test/manifest.json` straight to `main` as `symetrixbuilduser` (the AutomateBuild team bypasses
+the ruleset). A rebuild with the same `buildVersion` isn't published: installed test builds wouldn't be offered it.
 Nightlies carry no release notes, so the Update dialog shows *No release notes were provided.*, as it does on any
 channel published without them. **Check direct push** fails on a direct push that changes any other file or comes
 from anyone else, and checks the pushed manifest as Check manifest would. Publish Update run by hand for `test` does
